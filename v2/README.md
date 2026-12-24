@@ -17,8 +17,19 @@ worded differently from the training questions.
 
 Fine-tuned, by type: `CREATE DATABASE` 81% (of 43), `CREATE ML_ENGINE` 75% (of 4), `CREATE MODEL` 41% (of 41).
 
+The default **1.5B** model on a Colab GPU (3 epochs, 7 minutes of training, `--batch 2 --accum 2`):
+
+| Setup | Valid SQL | Fully correct |
+|---|---|---|
+| Plain model | 15% | 0% |
+| Plain model + syntax examples in the prompt | 53% | 12% |
+| **Fine-tuned** | **89%** | **75%** |
+
+By type: `CREATE DATABASE` 93%, `CREATE ML_ENGINE` 100% (of 4), `CREATE MODEL` 54%.
+
 *Valid* means the parser accepts it. *Fully correct* means the name, engine and every setting are
-right too. With 88 questions, expect about 10 points of noise either way. Every answer is in `results/`.
+right too. With 88 questions, expect about 10 points of noise either way. `results/` has every
+answer from the 0.5B run.
 
 ## Run it
 
@@ -63,7 +74,7 @@ environment; in Colab, use the key icon in the sidebar.
 1. **Add question wordings.** Training uses only 3 or 4 wordings per type, and most `CREATE MODEL`
    mistakes come from unfamiliar wording ("fill in the X column"). Add 5 to 10 of your own to
    `TEMPLATES` in `build_dataset.py`. Don't copy the ones in `HELD_OUT_TEMPLATES`; that is cheating.
-2. **Try a bigger model** (1.5B) and see what size alone buys you.
+2. **Train for 1 epoch instead of 3.** Training loss is already near zero, so the extra epochs may add nothing.
 3. **Shrink the training set** to 100 rows. How much data did you really need?
 4. **Add a statement type**, such as `CREATE JOB`, in `sql_utils.py`.
 
