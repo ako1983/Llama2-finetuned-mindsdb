@@ -29,7 +29,7 @@ By type: `CREATE DATABASE` 93%, `CREATE ML_ENGINE` 100% (of 4), `CREATE MODEL` 5
 
 *Valid* means the parser accepts it. *Fully correct* means the name, engine and every setting are
 right too. With 88 questions, expect about 10 points of noise either way. `results/` has every
-answer from the 0.5B run.
+answer from the 0.5B run and the [full notebook of the 1.5B run](results/colab_run_1.5b.ipynb).
 
 ## Run it
 
@@ -74,7 +74,8 @@ environment; in Colab, use the key icon in the sidebar.
 1. **Add question wordings.** Training uses only 3 or 4 wordings per type, and most `CREATE MODEL`
    mistakes come from unfamiliar wording ("fill in the X column"). Add 5 to 10 of your own to
    `TEMPLATES` in `build_dataset.py`. Don't copy the ones in `HELD_OUT_TEMPLATES`; that is cheating.
-2. **Train for 1 epoch instead of 3.** Training loss is already near zero, so the extra epochs may add nothing.
+2. **Train for 1 epoch instead of 3.** In the 1.5B run, validation loss was best after
+   epoch 1 (0.0175, then 0.0233 and 0.0178), so `train.py` kept that version and the rest was wasted time.
 3. **Shrink the training set** to 100 rows. How much data did you really need?
 4. **Add a statement type**, such as `CREATE JOB`, in `sql_utils.py`.
 
