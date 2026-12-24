@@ -43,6 +43,10 @@ git clone --depth 1 -b v25.3.1.0 https://github.com/mindsdb/mindsdb
 python build_dataset.py --docs mindsdb/docs
 ```
 
+Add `--wandb-project NAME` to either script for live charts, and `--push-to you/repo` to `train.py` to
+upload the adapter as a private Hugging Face repo. They read `WANDB_API_KEY` and `HF_TOKEN` from the
+environment; in Colab, use the key icon in the sidebar.
+
 ## Files
 
 | File | What it does |

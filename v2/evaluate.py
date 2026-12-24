@@ -59,6 +59,7 @@ def main():
     ap.add_argument("--out", type=Path, help="write every answer here, to read the mistakes")
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--wandb-project", help="log the scores and every answer to Weights & Biases")
     args = ap.parse_args()
 
     with open(args.data, encoding="utf-8") as f:
@@ -80,6 +81,14 @@ def main():
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in results), encoding="utf-8")
+    if args.wandb_project:
+        import wandb
+        name = "tuned" if args.adapter else "cheat-sheet" if args.cheat_sheet else "plain"
+        with wandb.init(project=args.wandb_project, name=f"eval-{name}", config={"model": args.model}) as run:
+            for kind, (n, valid, correct) in totals.items():
+                run.summary.update({f"{kind}/valid": valid / n, f"{kind}/correct": correct / n})
+            cols = ["prompt", "sql", "answer", "valid", "correct"]
+            run.log({"answers": wandb.Table(columns=cols, data=[[r[c] for c in cols] for r in results])})
 
 
 if __name__ == "__main__":

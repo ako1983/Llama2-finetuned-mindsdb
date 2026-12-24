@@ -4,6 +4,7 @@
 """
 import argparse
 import json
+import os
 from pathlib import Path
 
 import torch
@@ -52,7 +53,11 @@ def main():
     ap.add_argument("--rank", type=int, default=16)
     ap.add_argument("--max-len", type=int, default=768)
     ap.add_argument("--max-steps", type=int, default=-1)
+    ap.add_argument("--wandb-project", help="log live charts to this Weights & Biases project")
+    ap.add_argument("--push-to", help="upload the adapter to this Hugging Face repo, e.g. you/my-model (private)")
     args = ap.parse_args()
+    if args.wandb_project:
+        os.environ["WANDB_PROJECT"] = args.wandb_project
     set_seed(0)
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
@@ -82,12 +87,16 @@ def main():
             bf16=bf16, fp16=cuda and not bf16,
             logging_steps=10, eval_strategy="epoch", save_strategy="epoch", save_total_limit=1,
             load_best_model_at_end=True, metric_for_best_model="eval_loss",
-            remove_unused_columns=False, report_to=[]),
+            remove_unused_columns=False, report_to=["wandb"] if args.wandb_project else []),
         train_dataset=sets["train"], eval_dataset=sets["val"], data_collator=make_collator(tokenizer))
     trainer.train()
     model.save_pretrained(args.out)
     tokenizer.save_pretrained(args.out)
     print(f"Saved adapter to {args.out}")
+    if args.push_to:
+        model.push_to_hub(args.push_to, private=True)
+        tokenizer.push_to_hub(args.push_to, private=True)
+        print(f"Uploaded to https://huggingface.co/{args.push_to}")
 
 
 if __name__ == "__main__":

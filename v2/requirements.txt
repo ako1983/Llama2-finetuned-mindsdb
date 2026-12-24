@@ -6,3 +6,4 @@ peft
 accelerate
 mindsdb-sql-parser>=0.13.8
 pytest
+wandb
