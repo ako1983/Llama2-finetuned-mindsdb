@@ -29,21 +29,23 @@ By type: `CREATE DATABASE` 93%, `CREATE ML_ENGINE` 100% (of 4), `CREATE MODEL` 5
 
 ### Experiment: more ways of asking
 
-Most `CREATE MODEL` mistakes came from unfamiliar wording, so training got 13 wordings for it instead of 3.
-Everything else stayed the same, including the number of examples (848). Fully correct, 0.5B model:
+Most `CREATE MODEL` mistakes came from unfamiliar wording. So I changed only the wordings of the training
+questions: same 848 examples, same settings, same 0.5B model. Fully correct:
 
-| | Original test, before | after | Fresh test, before | after |
-|---|---|---|---|---|
-| All (88) | 62% | **82%** | 61% | **76%** |
-| `CREATE MODEL` (41) | 41% | **85%** | 49% | **90%** |
-| `CREATE DATABASE` (43) | 81% | 86% | 72% | 70% |
-| `CREATE ML_ENGINE` (4) | 3 of 4 | **0 of 4** | 3 of 4 | **0 of 4** |
+| Wordings per type (database / engine / model) | Original test | Fresh test | `DATABASE` | `ML_ENGINE` | `MODEL` |
+|---|---|---|---|---|---|
+| Start: 4 / 3 / 3 | 62% | 59% | 81% | 3 of 4 | 41% |
+| Round 1: 4 / 3 / 13 | 82% | 75% | 86% | **0 of 4** | 85% |
+| **Round 2: 10 / 10 / 13** | **89%** | **92%** | 91% | 4 of 4 | 85% |
 
-The fresh test asks for the same 88 answers in other words, in case the new wordings were tuned to the first
-test. The side effect is the lesson: with so much variety for one statement, the model now answers
-`CREATE MODEL` when asked for an ML engine. Data has to stay balanced across types.
+(The last three columns are for the original test.)
 
-The 1.5B scores above are from before this change.
+- **Variety beat model size.** The 0.5B model now does better than the 1.5B model did on the old wordings (75%).
+- **Fixing one thing broke another.** Round 1 left the types unbalanced, and the model began answering
+  `CREATE MODEL` when asked for an ML engine. The overall score hid that.
+
+The fresh test asks for the same 88 answers in other words. Its mistakes were read after round 1, so it is no
+longer a fully independent check of round 2. The 1.5B model has not been retrained on the new wordings yet.
 
 *Valid* means the parser accepts it. *Fully correct* means the name, engine and every setting are
 right too. With 88 questions, expect about 10 points of noise either way. `results/` has every
@@ -90,8 +92,7 @@ environment; in Colab, use the key icon in the sidebar.
 
 ## Things to try, easiest first
 
-1. **Balance the wordings.** Add more for `ml_engine` and `database` to `TEMPLATES` in `build_dataset.py`. Don't
-   copy the ones in `HELD_OUT_TEMPLATES` or `FRESH_TEMPLATES`; that is cheating.
+1. **Train the 1.5B model on the new wordings** and see if it beats 89%.
 2. **Train for 1 epoch instead of 3.** In two 1.5B runs, validation loss after epoch 1 (0.0175, 0.0185) was
    about the same as after epoch 3 (0.0178, 0.0177). Check whether one epoch scores as well on the test set.
 3. **Shrink the training set** to 100 rows. How much data did you really need?

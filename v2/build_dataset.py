@@ -20,11 +20,24 @@ TEMPLATES = {
         "Create a {engine} data source named {name}.{params}",
         "I want to query my {engine} data from MindsDB. Name it {name}.{params}",
         "Write the SQL that adds a database {name} using the {engine} engine.{params}",
+        "Which statement connects {engine} to MindsDB as {name}?{params}",
+        "Add my {engine} account as the data source {name}.{params}",
+        "How can I read {engine} data in MindsDB under the name {name}?{params}",
+        "Set up a connection to {engine}. It should be called {name}.{params}",
+        "Give MindsDB access to {engine}, named {name}.{params}",
+        "{name} should point to my {engine} data. Write the statement.{params}",
     ],
     "ml_engine": [
         "Create an ML engine named {name} from the {engine} handler.{params}",
         "Set up {engine} as an ML engine called {name}.{params}",
         "Register the {engine} integration in MindsDB under the name {name}.{params}",
+        "Add {engine} as an AI provider in MindsDB and name the engine {name}.{params}",
+        "Before creating models I need an engine based on {engine}. Call it {name}.{params}",
+        "Which statement configures the {engine} handler as {name}?{params}",
+        "Install the {engine} AI engine under the name {name}.{params}",
+        "I have an account with {engine}. Create the engine {name} for it.{params}",
+        "Define {name}, an engine built on {engine}.{params}",
+        "How can I configure {engine} as an engine named {name}?{params}",
     ],
     "model": [
         "Create a model {name} that predicts {target}{with_engine}.{params}",
@@ -128,7 +141,8 @@ def main():
     if not items:
         raise SystemExit(f"No usable SQL found under {args.docs}. Newer MindsDB releases dropped "
                          "the .mdx docs; check out tag v25.3.1.0 (see README).")
-    rng, template_rng = random.Random(0), random.Random(1)
+    # Separate generators, so that editing the training wordings never changes a test set.
+    rng, template_rng, fresh_rng = random.Random(0), random.Random(1), random.Random(2)
     rows = {"train": [], "val": [], "test": [], "test_fresh": []}
     for it in items:
         f, split = it["fields"], it["split"]
@@ -144,7 +158,7 @@ def main():
             rows[split].append({"prompt": make_prompt(g, template, held_out=not train),
                                 "sql": render_sql(g), "kind": f["kind"], "source": it["source"]})
         if split == "test":
-            template = template_rng.choice(FRESH_TEMPLATES[f["kind"]])
+            template = fresh_rng.choice(FRESH_TEMPLATES[f["kind"]])
             rows["test_fresh"].append({**rows["test"][-1], "prompt": make_prompt(f, template, held_out=True)})
     args.out.mkdir(parents=True, exist_ok=True)
     for split, data in rows.items():
