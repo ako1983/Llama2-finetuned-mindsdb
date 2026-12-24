@@ -17,7 +17,7 @@ def rows(split):
     return [json.loads(line) for line in open(V2 / "data" / f"{split}.jsonl", encoding="utf-8")]
 
 
-@pytest.mark.parametrize("split", ["train", "val", "test"])
+@pytest.mark.parametrize("split", ["train", "val", "test", "test_fresh"])
 def test_every_answer_is_valid_and_answerable(split):
     for r in rows(split):
         f = parse_fields(r["sql"])
@@ -35,6 +35,15 @@ def test_no_leaks_between_splits():
         return {parse_fields(r["sql"])["engine"] for r in rows(split) if r["kind"] == "database"}
     assert not keys("train") & keys("test") and not keys("train") & keys("val")
     assert not engines("train") & engines("test")
+
+
+def test_wordings_do_not_overlap():
+    from build_dataset import FRESH_TEMPLATES, HELD_OUT_TEMPLATES, TEMPLATES
+    for kind in TEMPLATES:
+        groups = [set(t[kind]) for t in (TEMPLATES, HELD_OUT_TEMPLATES, FRESH_TEMPLATES)]
+        assert len(set.union(*groups)) == sum(map(len, groups))
+    assert [r["sql"] for r in rows("test")] != [] and \
+        sorted(r["sql"] for r in rows("test")) == sorted(r["sql"] for r in rows("test_fresh"))
 
 
 def test_v1_style_sql_is_rejected():

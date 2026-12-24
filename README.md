@@ -1,46 +1,56 @@
-> **Start with [`v2/`](v2/README.md).** The code below is the first attempt, kept for reference. Its training
-> data is damaged (punctuation was stripped from the SQL) and its training script does not run as committed.
+# Teaching a small model to write MindsDB SQL
 
-# Automated Pipeline
+**A learning project about fine-tuning: how my first attempt failed, how I found out why, and what fixed it.**
 
-This repository includes an automated pipeline that:
+> **Why does the repo name say "llama2"?** The first version (March 2025) fine-tuned Llama 2 7B. The current
+> version, in [`v2/`](v2/README.md), uses the much smaller Qwen2.5-Coder and no longer uses Llama.
 
-1. Clones the MindsDB documentation repository.
-2. Navigates to the `scripts` directory.
-3. Executes the specified scripts in sequence.
+## What it does
 
-## Running the Pipeline Manually
+You ask in plain English:
 
-To run the pipeline locally:
+> We keep our data in mariadb. Hook it up as sales_db please. Use these values: host: 127.0.0.1, port: 3307
 
-```bash
-./scripts/run_pipeline.sh
+The model answers with SQL that MindsDB accepts:
+
+```sql
+CREATE DATABASE sales_db
+WITH ENGINE = 'mariadb',
+PARAMETERS = {
+    "host": "127.0.0.1",
+    "port": 3307
+};
 ```
 
+## Results
 
-# llama2-finetuned-mindsdb
-This model is a fine-tuned version of `meta-llama/Llama-2-7b-hf` on the MindsDB documentation dataset.
+88 questions the model never saw, checked by MindsDB's own SQL parser. "Fully correct" means the right
+statement with the right name, engine and settings.
 
-## Training Details
-Base Model: LLaMA-2 7B <br> 
-Dataset: MindsDB documentation <br> 
-Fine-tuning Method: LoRA <br> 
-Training Epochs: 3 <br> 
-Hardware: Google Colab Pro (A100 GPU) <br> 
+| Qwen2.5-Coder 1.5B | Valid SQL | Fully correct |
+|---|---|---|
+| Before training | 15% | 0% |
+| Before training, with syntax examples in the prompt | 53% | 12% |
+| **After fine-tuning** (7 minutes on a Colab T4 GPU) | **91%** | **75%** |
 
-## Usage
-```python
+**[Try it, or read how it works, in `v2/`](v2/README.md).**
 
-from transformers import AutoModelForCausalLM, AutoTokenizer
+## What went wrong the first time
 
-model_name = "ako-oak/llama2-finetuned-mindsdb"
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-model = AutoModelForCausalLM.from_pretrained(model_name)
+| Mistake in v1 | Lesson |
+|---|---|
+| The cleaning step removed all punctuation, so only 1 of 102 full `CREATE DATABASE` answers in the training data was valid SQL | Read your training data before you train |
+| No test set and no "before" score, so nothing showed the problem | Build the evaluation first |
+| Tried to teach every fact in the docs with 2,500 short answers | Fine-tune for a *skill*; look *facts* up instead |
+| The training script passed no labels, so it stops at the first step | Run a tiny end-to-end test before renting a GPU |
+| Trained on one prompt format, then used another | Share one prompt function everywhere |
 
-def chat(prompt):
-    inputs = tokenizer(prompt, return_tensors="pt")
-    output = model.generate(**inputs, max_length=200)
-    return tokenizer.decode(output[0], skip_special_tokens=True)
+## What this is not
 
-print(chat("What is the purpose of handlers in MindsDB?"))
-```
+A study project, not a product. The questions come from templates, the test is small, and only three kinds of
+statement are covered. Check any SQL before you run it.
+
+## The first version
+
+Kept for reference in `scripts/`, `alternative/`, `notebooks/` and `data/`. It is not maintained, and its
+training script does not run as committed.

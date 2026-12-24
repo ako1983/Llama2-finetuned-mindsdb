@@ -30,6 +30,16 @@ TEMPLATES = {
         "Create a model {name} that predicts {target}{with_engine}.{params}",
         "I need a MindsDB model called {name}. The output column is {target}{with_engine}.{params}",
         "Write the SQL for a model named {name} predicting {target}{with_engine}.{params}",
+        "Add a model to MindsDB: name {name}, output {target}{with_engine}.{params}",
+        "Which statement sets up {name} as a model for predicting {target}{with_engine}?{params}",
+        "Can you train a model for me? It should output {target} and be named {name}{with_engine}.{params}",
+        "Set up an AI model named {name} whose result goes into {target}{with_engine}.{params}",
+        "I want {target} predicted for every row{with_engine}. Save it as {name}.{params}",
+        "Make {name}, a model that returns {target}{with_engine}.{params}",
+        "How can I produce {target} automatically{with_engine}? The model name is {name}.{params}",
+        "Give me a {target} predictor called {name}{with_engine}.{params}",
+        "{name} should give me the {target} for each record{with_engine}. Write the statement.{params}",
+        "Please define {name} so that it answers with {target}{with_engine}.{params}",
     ],
 }
 # Val and test use wording that training never sees. Otherwise a good score could just
@@ -40,6 +50,14 @@ HELD_OUT_TEMPLATES = {
     "ml_engine": ["I'd like to use {engine} for AI models; the engine should be {name}.{params}"],
     "model": ["Build {name}, which should fill in the {target} column{with_engine}.{params}",
               "How do I get MindsDB to generate {target}{with_engine}? Call it {name}.{params}"],
+}
+# A second test: same held-out statements, asked in yet another way. Once you have read the
+# mistakes on test.jsonl you may tune towards it without noticing. Never tune towards this one.
+FRESH_TEMPLATES = {
+    "database": ["Our {engine} server should show up in MindsDB as {name}.{params}"],
+    "ml_engine": ["Please make {engine} available for our models as {name}.{params}"],
+    "model": ["We need something that works out {target} for us{with_engine}. Let's name it {name}.{params}",
+              "What do I run so that {name} comes back with a {target}{with_engine}?{params}"],
 }
 NAMES = {
     "database": ["sales_db", "prod_data", "my_source", "analytics_conn", "team_db", "warehouse_1"],
@@ -110,12 +128,14 @@ def main():
     if not items:
         raise SystemExit(f"No usable SQL found under {args.docs}. Newer MindsDB releases dropped "
                          "the .mdx docs; check out tag v25.3.1.0 (see README).")
-    rng = random.Random(0)
-    rows = {"train": [], "val": [], "test": []}
+    rng, template_rng = random.Random(0), random.Random(1)
+    rows = {"train": [], "val": [], "test": [], "test_fresh": []}
     for it in items:
         f, split = it["fields"], it["split"]
         train = split == "train"
         templates = (TEMPLATES if train else HELD_OUT_TEMPLATES)[f["kind"]]
+        if train:  # a different mix of wordings for every statement
+            templates = template_rng.sample(templates, len(templates))
         for i in range(args.variants if train else 1):
             g = dict(f)
             if i:  # rename copies, so the model learns to read the name and not memorise it
@@ -123,6 +143,9 @@ def main():
             template = templates[i % len(templates)] if train else rng.choice(templates)
             rows[split].append({"prompt": make_prompt(g, template, held_out=not train),
                                 "sql": render_sql(g), "kind": f["kind"], "source": it["source"]})
+        if split == "test":
+            template = template_rng.choice(FRESH_TEMPLATES[f["kind"]])
+            rows["test_fresh"].append({**rows["test"][-1], "prompt": make_prompt(f, template, held_out=True)})
     args.out.mkdir(parents=True, exist_ok=True)
     for split, data in rows.items():
         rng.shuffle(data)

@@ -27,6 +27,24 @@ The default **1.5B** model on a Colab GPU (3 epochs, 7 minutes of training, `--b
 
 By type: `CREATE DATABASE` 93%, `CREATE ML_ENGINE` 100% (of 4), `CREATE MODEL` 54%.
 
+### Experiment: more ways of asking
+
+Most `CREATE MODEL` mistakes came from unfamiliar wording, so training got 13 wordings for it instead of 3.
+Everything else stayed the same, including the number of examples (848). Fully correct, 0.5B model:
+
+| | Original test, before | after | Fresh test, before | after |
+|---|---|---|---|---|
+| All (88) | 62% | **82%** | 61% | **76%** |
+| `CREATE MODEL` (41) | 41% | **85%** | 49% | **90%** |
+| `CREATE DATABASE` (43) | 81% | 86% | 72% | 70% |
+| `CREATE ML_ENGINE` (4) | 3 of 4 | **0 of 4** | 3 of 4 | **0 of 4** |
+
+The fresh test asks for the same 88 answers in other words, in case the new wordings were tuned to the first
+test. The side effect is the lesson: with so much variety for one statement, the model now answers
+`CREATE MODEL` when asked for an ML engine. Data has to stay balanced across types.
+
+The 1.5B scores above are from before this change.
+
 *Valid* means the parser accepts it. *Fully correct* means the name, engine and every setting are
 right too. With 88 questions, expect about 10 points of noise either way. `results/` has every
 answer from the 0.5B run and the notebooks of two
@@ -72,9 +90,8 @@ environment; in Colab, use the key icon in the sidebar.
 
 ## Things to try, easiest first
 
-1. **Add question wordings.** Training uses only 3 or 4 wordings per type, and most `CREATE MODEL`
-   mistakes come from unfamiliar wording ("fill in the X column"). Add 5 to 10 of your own to
-   `TEMPLATES` in `build_dataset.py`. Don't copy the ones in `HELD_OUT_TEMPLATES`; that is cheating.
+1. **Balance the wordings.** Add more for `ml_engine` and `database` to `TEMPLATES` in `build_dataset.py`. Don't
+   copy the ones in `HELD_OUT_TEMPLATES` or `FRESH_TEMPLATES`; that is cheating.
 2. **Train for 1 epoch instead of 3.** In two 1.5B runs, validation loss after epoch 1 (0.0175, 0.0185) was
    about the same as after epoch 3 (0.0178, 0.0177). Check whether one epoch scores as well on the test set.
 3. **Shrink the training set** to 100 rows. How much data did you really need?
