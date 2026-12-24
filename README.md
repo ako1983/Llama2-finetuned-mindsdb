@@ -1,3 +1,6 @@
+> **Start with [`v2/`](v2/README.md).** The code below is the first attempt, kept for reference. Its training
+> data is damaged (punctuation was stripped from the SQL) and its training script does not run as committed.
+
 # Automated Pipeline
 
 This repository includes an automated pipeline that:

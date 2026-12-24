@@ -170,3 +170,6 @@ cython_debug/
 # PyPI configuration file
 .pypirc
 *.Zone.Identifier*
+
+# v2 training output
+v2/out/
