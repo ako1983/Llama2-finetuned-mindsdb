@@ -2,8 +2,8 @@
 
 **A learning project about fine-tuning: how my first attempt failed, how I found out why, and what fixed it.**
 
-> **Why does the repo name say "llama2"?** The first version (March 2025) fine-tuned Llama 2 7B. The current
-> version, in [`v2/`](v2/README.md), uses the much smaller Qwen2.5-Coder and no longer uses Llama.
+The first version (March 2025) tried to fine-tune a 7B model and failed. The current version, in
+[`v2/`](v2/README.md), uses Qwen2.5-Coder, a much smaller model.
 
 ## What it does
 
