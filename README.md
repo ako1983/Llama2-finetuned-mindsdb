@@ -31,10 +31,14 @@ statement with the right name, engine and settings.
 |---|---|---|
 | Before training | 15% | 0% |
 | Before training, with syntax examples in the prompt | 53% | 12% |
-| **After fine-tuning** (7 minutes on a Colab T4 GPU) | **91%** | **75%** |
+| Fine-tuned, few question wordings | 91% | 75% |
+| **Fine-tuned, more question wordings** | **100%** | **91%** |
 
-Then came the biggest lesson. Changing only how the training questions were *worded*, with the same number of
-examples, took an even smaller 0.5B model from 62% to **89%**.
+Training takes a few minutes on a Colab T4 GPU. A second test, with the same answers asked in other words, also
+scored 91%.
+
+The biggest lesson is in the last two rows. The number of training examples was the same; only how the
+questions were *worded* changed. An even smaller 0.5B model went from 62% to 89% the same way.
 [Details](v2/README.md#experiment-more-ways-of-asking).
 
 **[Try it, or read how it works, in `v2/`](v2/README.md).**

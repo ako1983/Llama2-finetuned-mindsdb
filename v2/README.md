@@ -23,9 +23,19 @@ The default **1.5B** model on a Colab GPU (3 epochs, 7 minutes of training, `--b
 |---|---|---|
 | Plain model | 15% | 0% |
 | Plain model + syntax examples in the prompt | 53% | 12% |
-| **Fine-tuned** | **89%** | **75%** |
+| Fine-tuned, old wordings | 89% | 75% |
+| **Fine-tuned, new wordings** (see below) | **100%** | **91%** |
+| Same model, fresh test | 99% | 91% |
 
-By type: `CREATE DATABASE` 93%, `CREATE ML_ENGINE` 100% (of 4), `CREATE MODEL` 54%.
+By type, old to new wordings: `CREATE DATABASE` 93% to 93%, `CREATE ML_ENGINE` 4 of 4 both times,
+`CREATE MODEL` 54% to 88%.
+
+Five of its mistakes, read by hand:
+
+- One question had blank values, so it has no real answer.
+- One wrote a nested setting as JSON where the docs use a string. The scorer is strict about that.
+- Three were real: a wrong output column (`object_detection` for `objects`), and two prompts copied with a
+  small piece missing (`text:` and a final full stop).
 
 ### Experiment: more ways of asking
 
@@ -41,16 +51,18 @@ questions: same 848 examples, same settings, same 0.5B model. Fully correct:
 (The last three columns are for the original test.)
 
 - **Variety beat model size.** The 0.5B model now does better than the 1.5B model did on the old wordings (75%).
+  On the new wordings the two are about level: 89% and 91% is a gap of 2 questions.
 - **Fixing one thing broke another.** Round 1 left the types unbalanced, and the model began answering
   `CREATE MODEL` when asked for an ML engine. The overall score hid that.
 
 The fresh test asks for the same 88 answers in other words. Its mistakes were read after round 1, so it is no
-longer a fully independent check of round 2. The 1.5B model has not been retrained on the new wordings yet.
+longer a fully independent check of round 2.
 
 *Valid* means the parser accepts it. *Fully correct* means the name, engine and every setting are
 right too. With 88 questions, expect about 10 points of noise either way. `results/` has every
 answer from the 0.5B run and the notebooks of two
-1.5B runs ([first](results/colab_run_1.5b.ipynb), [second](results/colab_run_2.ipynb)). Both scored 75%.
+1.5B runs on the old wordings ([first](results/colab_run_1.5b.ipynb), [second](results/colab_run_2.ipynb)).
+Both scored 75%. The run on the new wordings was not saved as a notebook, so only its scores are here.
 
 ## Run it
 
@@ -92,11 +104,10 @@ environment; in Colab, use the key icon in the sidebar.
 
 ## Things to try, easiest first
 
-1. **Train the 1.5B model on the new wordings** and see if it beats 89%.
-2. **Train for 1 epoch instead of 3.** In two 1.5B runs, validation loss after epoch 1 (0.0175, 0.0185) was
+1. **Train for 1 epoch instead of 3.** In two 1.5B runs, validation loss after epoch 1 (0.0175, 0.0185) was
    about the same as after epoch 3 (0.0178, 0.0177). Check whether one epoch scores as well on the test set.
-3. **Shrink the training set** to 100 rows. How much data did you really need?
-4. **Add a statement type**, such as `CREATE JOB`, in `sql_utils.py`.
+2. **Shrink the training set** to 100 rows. How much data did you really need?
+3. **Add a statement type**, such as `CREATE JOB`, in `sql_utils.py`.
 
 ## Limits
 
