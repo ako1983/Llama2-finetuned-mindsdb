@@ -1,6 +1,6 @@
 # v2: a small model that writes MindsDB SQL
 
-v1 (the rest of this repo) tried to teach a 7B model everything in the MindsDB docs. v2 teaches a
+v1 (now only in the Git history) tried to teach a 7B model everything in the MindsDB docs. v2 teaches a
 much smaller model one job: turn a request into a valid `CREATE DATABASE`, `CREATE ML_ENGINE` or
 `CREATE MODEL` statement. MindsDB's own SQL parser then checks every answer.
 

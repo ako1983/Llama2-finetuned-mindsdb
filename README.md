@@ -60,5 +60,5 @@ statement are covered. Check any SQL before you run it.
 
 ## The first version
 
-Kept for reference in `scripts/`, `alternative/`, `notebooks/` and `data/`. It is not maintained, and its
-training script does not run as committed.
+Its code and data were removed, since nothing here uses them. They are still in the
+[Git history](https://github.com/ako1983/mindsdb-sql-finetune/tree/fb514a97d95dce982dc02d932fdaeebcc64d3f1e).
