@@ -1,0 +1,9 @@
+# Tested on Python 3.13 with torch 2.16.0, transformers 5.27.1, peft 0.22.0,
+# accelerate 1.16.0 and mindsdb-sql-parser 0.13.8.
+torch
+transformers>=5.0
+peft
+accelerate
+mindsdb-sql-parser>=0.13.8
+pytest
+wandb
